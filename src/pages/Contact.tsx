@@ -81,7 +81,7 @@ export const Contact = () => {
                   type="tel" 
                   required
                   className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-[#EFEAE2] font-montserrat focus:outline-none focus:border-[#9C6B3E] transition-all placeholder:text-white/10"
-                  placeholder="+1 (234) 567-890"
+                  placeholder="+234 806 297 3762"
                 />
               </div>
 
@@ -139,22 +139,34 @@ export const Contact = () => {
                     Info@theoakpr.com
                     
                   </a>
-                  <a href="tel:+1234567890" className="group flex items-center gap-6 text-2xl lg:text-3xl font-lora text-[#EFEAE2] hover:text-[#9C6B3E] transition-colors">
+                  <a href="tel:+2348062973762" className="group flex items-center gap-6 text-2xl lg:text-3xl font-lora text-[#EFEAE2] hover:text-[#9C6B3E] transition-colors">
                     <Phone className="w-6 h-6 text-[#9C6B3E]" />
-                    +1 (234) 567-890
+                    +234 806 297 3762
                   </a>
                 </div>
               </div>
 
               <div>
                 <h3 className="text-[10px] font-bold tracking-[0.3em] uppercase text-[#9C6B3E] mb-8 font-montserrat">Our Office</h3>
-                <div className="flex gap-6">
-                  <MapPin className="w-6 h-6 text-[#9C6B3E] shrink-0" />
-                  <p className="text-xl font-lora text-[#EFEAE2]/80 leading-relaxed">
-                    123 Strategic Plaza, 4th Floor<br />
-                    Mayfair, London<br />
-                    W1J 7JZ, United Kingdom
-                  </p>
+                <div className="flex flex-col items-center gap-6"><MapPin className="w-6 h-6 text-[#9C6B3E] shrink-0" />
+                  <div className="w-full flex flex-col items-center"><p className="text-xl font-lora text-[#EFEAE2]/80 leading-relaxed text-center">
+                      Sir Robert Nebolisa Street<br />
+                      Lekki, Lagos<br />
+                      Nigeria
+                    </p>
+
+                    <div className="mt-8 overflow-hidden rounded-3xl border border-white/10">
+                      <iframe
+                        src="https://www.google.com/maps?q=Sir+Robert+Nebolisa+Street,+Lekki,+Lagos,+Nigeria&output=embed"
+                        width="100%"
+                        height="300"
+                        style={{ border: 0 }}
+                        loading="lazy"
+                        referrerPolicy="no-referrer-when-downgrade"
+                        title="Oak Public Relations Agency Location"
+                      />
+                    </div>
+                  </div>
                 </div>
               </div>
 
@@ -179,3 +191,7 @@ export const Contact = () => {
     </div>
   );
 };
+
+
+
+
