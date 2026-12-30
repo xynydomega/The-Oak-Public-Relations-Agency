@@ -5,11 +5,9 @@ export default defineCliConfig({
     projectId: '4s4de1b6',
     dataset: 'production'
   },
+  studioHost: 'the-oak-pr',
   deployment: {
-    /**
-     * Enable auto-updates for studios.
-     * Learn more at https://www.sanity.io/docs/studio/latest-version-of-sanity#k47faf43faf56
-     */
+    appId: 'r9bgglkqd69a7a809ji4wy5j',
     autoUpdates: true,
   },
 })

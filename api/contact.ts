@@ -1,6 +1,7 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
-import { getWriteClient } from "./_sanity";
+import { getWriteClient } from "./_sanity.js";
 
+const BREVO_SMTP_URL = "https://api.brevo.com/v3/smtp/email";
 const RESEND_EMAILS_URL = "https://api.resend.com/emails";
 
 function asString(value: unknown): string {
@@ -28,25 +29,34 @@ function isValidEmail(value: string): boolean {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
 }
 
-async function sendNotification(payload: {
+type Payload = {
   name: string;
   organisation: string;
   email: string;
   phone: string;
   topic: string;
   message: string;
-}): Promise<boolean> {
-  const apiKey = process.env.RESEND_API_KEY;
+};
 
-  if (!apiKey) {
-    console.error("Missing RESEND_API_KEY environment variable");
-    return false;
+function parseFrom(
+  value: string,
+  fallbackName: string
+): { name: string; email: string } {
+  const match = value.match(/^(.*?)\s*<([^<>]+)>\s*$/);
+  if (match) {
+    return {
+      name: match[1].trim().replace(/^"|"$/g, "") || fallbackName,
+      email: match[2].trim(),
+    };
   }
+  return { name: fallbackName, email: value.trim() };
+}
 
-  const from =
-    process.env.CONTACT_FROM_EMAIL || "The Oak PR <onboarding@resend.dev>";
-  const to = process.env.CONTACT_TO_EMAIL || "Info@theoakpr.com";
-
+function buildBodies(payload: Payload): {
+  rows: Array<[string, string]>;
+  htmlRows: string;
+  textBody: string;
+} {
   const rows: Array<[string, string]> = [
     ["Name", payload.name],
     ["Organisation", payload.organisation],
@@ -71,6 +81,75 @@ async function sendNotification(payload: {
     .map(([label, value]) => `${label}: ${value}`)
     .join("\n");
 
+  return { rows, htmlRows, textBody };
+}
+
+async function sendViaBrevo(
+  payload: Payload,
+  bodies: { htmlRows: string; textBody: string }
+): Promise<boolean> {
+  const apiKey = process.env.BREVO_API_KEY;
+
+  if (!apiKey) return false;
+
+  const from = parseFrom(
+    process.env.BREVO_FROM_EMAIL || "The Oak PR <info@theoakpr.com>",
+    "The Oak PR"
+  );
+  const to = (process.env.CONTACT_TO_EMAIL || "info@theoakpr.com")
+    .trim()
+    .toLowerCase();
+
+  try {
+    const response = await fetch(BREVO_SMTP_URL, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        accept: "application/json",
+        "api-key": apiKey,
+      },
+      body: JSON.stringify({
+        sender: { name: from.name, email: from.email },
+        to: [{ email: to, name: "The Oak PR" }],
+        replyTo: { email: payload.email, name: payload.name },
+        subject: `New website inquiry${
+          payload.topic ? `: ${payload.topic}` : ""
+        } - ${payload.name}`,
+        htmlContent: `<h2>New website inquiry</h2><table>${bodies.htmlRows}</table>`,
+        textContent: `New website inquiry\n\n${bodies.textBody}`,
+      }),
+    });
+
+    if (!response.ok) {
+      const data = await response.json().catch(() => null);
+      console.error("Brevo notification error:", data);
+      return false;
+    }
+
+    return true;
+  } catch (error) {
+    console.error("Brevo notification error:", error);
+    return false;
+  }
+}
+
+async function sendViaResend(
+  payload: Payload,
+  bodies: { htmlRows: string; textBody: string }
+): Promise<boolean> {
+  const apiKey = process.env.RESEND_API_KEY;
+
+  if (!apiKey) {
+    console.error("Missing RESEND_API_KEY environment variable");
+    return false;
+  }
+
+  const from =
+    process.env.CONTACT_FROM_EMAIL || "The Oak PR <onboarding@resend.dev>";
+  const to = (process.env.CONTACT_TO_EMAIL || "info@theoakpr.com")
+    .trim()
+    .toLowerCase();
+
   try {
     const response = await fetch(RESEND_EMAILS_URL, {
       method: "POST",
@@ -85,8 +164,8 @@ async function sendNotification(payload: {
         subject: `New website inquiry${
           payload.topic ? `: ${payload.topic}` : ""
         } - ${payload.name}`,
-        html: `<h2>New website inquiry</h2><table>${htmlRows}</table>`,
-        text: `New website inquiry\n\n${textBody}`,
+        html: `<h2>New website inquiry</h2><table>${bodies.htmlRows}</table>`,
+        text: `New website inquiry\n\n${bodies.textBody}`,
       }),
     });
 
@@ -101,6 +180,17 @@ async function sendNotification(payload: {
     console.error("Resend notification error:", error);
     return false;
   }
+}
+
+async function sendNotification(payload: Payload): Promise<boolean> {
+  const bodies = buildBodies(payload);
+
+  if (process.env.BREVO_API_KEY) {
+    if (await sendViaBrevo(payload, bodies)) return true;
+    console.error("Brevo delivery failed, falling back to Resend");
+  }
+
+  return sendViaResend(payload, bodies);
 }
 
 export default async function handler(
