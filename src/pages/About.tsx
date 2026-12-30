@@ -9,6 +9,7 @@ import section4Img from "../assets/images/about image 4.jpg";
 import section5Img from "../assets/images/about image 5.jpg";
 import section6Img from "../assets/images/about image 6.jpg";
 import teamImg from "../assets/images/team_building_collaboration_1783400524104.jpg";
+import { Seo } from "../components/Seo";
 
 export const About = () => {
   const navigate = useNavigate();
@@ -66,6 +67,12 @@ export const About = () => {
 
   return (
     <div className="pt-24 lg:pt-32 pb-20 overflow-hidden">
+      <Seo
+        title="About The Oak Public Relations Agency | Our Story & Values"
+        description="Learn about The Oak Public Relations Agency, our story, our values and the philosophy of the oak that guides how we build reputation and trust for organisations."
+        path="/about"
+      />
+
       {/* Hero Section */}
       <section className="px-6 lg:px-20 mb-20 lg:mb-40">
         <div className="max-w-7xl mx-auto">

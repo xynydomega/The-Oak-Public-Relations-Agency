@@ -7,11 +7,17 @@ import { Insights } from "../components/Insights";
 import { Invitation } from "../components/Invitation";
 import { Newsletter } from "../components/newsletter";
 import { Section } from "../components/Section";
+import { Seo } from "../components/Seo";
 
 
 export const Home = () => {
   return (
     <main className="space-y-8 lg:space-y-12">
+      <Seo
+        title="The Oak Public Relations Agency | Strategic Communication & PR in Lagos"
+        description="The Oak Public Relations Agency is a Lagos-based strategic communication and public relations consultancy helping businesses, non-profits, institutions and leaders build reputation and earn lasting trust."
+        path="/"
+      />
       {/* Screen 1: The Opening */}
       <Section fullHeight={false}>
         <Hero />

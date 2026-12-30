@@ -1,10 +1,72 @@
+import { useState, type FormEvent } from "react";
 import { motion } from "motion/react";
 import { Mail, Phone, MapPin, ArrowRight, Facebook, Linkedin, Instagram, MessageSquare } from "lucide-react";
 import contactHeroImg from "../assets/images/contatct hero.jpg";
+import { Seo } from "../components/Seo";
+
+type Status = "idle" | "loading" | "success" | "error";
 
 export const Contact = () => {
+  const [status, setStatus] = useState<Status>("idle");
+  const [message, setMessage] = useState("");
+
+  const handleSubmit = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+
+    if (status === "loading") return;
+
+    setStatus("loading");
+    setMessage("");
+
+    const form = event.currentTarget;
+    const formData = new FormData(form);
+    const payload = {
+      name: String(formData.get("name") || ""),
+      organisation: String(formData.get("organisation") || ""),
+      email: String(formData.get("email") || ""),
+      phone: String(formData.get("phone") || ""),
+      topic: String(formData.get("topic") || ""),
+      message: String(formData.get("message") || ""),
+      website: String(formData.get("website") || ""),
+    };
+
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      const data = await response.json().catch(() => ({}));
+
+      if (!response.ok) {
+        throw new Error(data.error || "Something went wrong. Please try again.");
+      }
+
+      setStatus("success");
+      setMessage(
+        data.message ||
+          "Thank you. Your message has been sent and we'll be in touch."
+      );
+      form.reset();
+    } catch (error) {
+      setStatus("error");
+      setMessage(
+        error instanceof Error
+          ? error.message
+          : "Something went wrong. Please try again."
+      );
+    }
+  };
+
   return (
     <div className="pb-24 min-h-screen">
+      <Seo
+        title="Contact The Oak Public Relations Agency | Lagos, Nigeria"
+        description="Start a conversation with The Oak Public Relations Agency. Contact our Lagos team for strategic communication, public relations, reputation management and crisis communication."
+        path="/contact"
+      />
+
       {/* Hero Section with Background Image */}
       <section className="relative h-[60vh] min-h-[500px] flex items-center justify-center overflow-hidden mb-24 lg:mb-32">
         <div className="absolute inset-0 z-0">
@@ -45,49 +107,72 @@ export const Contact = () => {
               <MessageSquare className="w-32 h-32 text-[#9C6B3E]" />
             </div>
 
-            <form className="relative z-10 space-y-8">
+            <form onSubmit={handleSubmit} className="relative z-10 space-y-8">
+              <input
+                type="text"
+                name="website"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="hidden"
+              />
+
               <div className="space-y-3">
-                <label className="text-[10px] font-bold tracking-widest uppercase text-[#EFEAE2]/40 font-montserrat">Full Name *</label>
+                <label htmlFor="contact-name" className="text-[10px] font-bold tracking-widest uppercase text-[#EFEAE2]/40 font-montserrat">Full Name *</label>
                 <input 
+                  id="contact-name"
+                  name="name"
                   type="text" 
                   required
+                  autoComplete="name"
                   className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-[#EFEAE2] font-montserrat focus:outline-none focus:border-[#9C6B3E] transition-all placeholder:text-white/10"
                   placeholder="John Doe"
                 />
               </div>
 
               <div className="space-y-3">
-                <label className="text-[10px] font-bold tracking-widest uppercase text-[#EFEAE2]/40 font-montserrat">Organisation</label>
+                <label htmlFor="contact-organisation" className="text-[10px] font-bold tracking-widest uppercase text-[#EFEAE2]/40 font-montserrat">Organisation</label>
                 <input 
+                  id="contact-organisation"
+                  name="organisation"
                   type="text" 
+                  autoComplete="organization"
                   className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-[#EFEAE2] font-montserrat focus:outline-none focus:border-[#9C6B3E] transition-all placeholder:text-white/10"
                   placeholder="Company Name"
                 />
               </div>
 
               <div className="space-y-3">
-                <label className="text-[10px] font-bold tracking-widest uppercase text-[#EFEAE2]/40 font-montserrat">Email Address *</label>
+                <label htmlFor="contact-email" className="text-[10px] font-bold tracking-widest uppercase text-[#EFEAE2]/40 font-montserrat">Email Address *</label>
                 <input 
+                  id="contact-email"
+                  name="email"
                   type="email" 
                   required
+                  autoComplete="email"
                   className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-[#EFEAE2] font-montserrat focus:outline-none focus:border-[#9C6B3E] transition-all placeholder:text-white/10"
                   placeholder="john@organization.com"
                 />
               </div>
 
               <div className="space-y-3">
-                <label className="text-[10px] font-bold tracking-widest uppercase text-[#EFEAE2]/40 font-montserrat">Phone Number (preferably Whatsapp) *</label>
+                <label htmlFor="contact-phone" className="text-[10px] font-bold tracking-widest uppercase text-[#EFEAE2]/40 font-montserrat">Phone Number (preferably Whatsapp) *</label>
                 <input 
+                  id="contact-phone"
+                  name="phone"
                   type="tel" 
                   required
+                  autoComplete="tel"
                   className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-[#EFEAE2] font-montserrat focus:outline-none focus:border-[#9C6B3E] transition-all placeholder:text-white/10"
                   placeholder="+234 806 297 3762"
                 />
               </div>
 
               <div className="space-y-3">
-                <label className="text-[10px] font-bold tracking-widest uppercase text-[#EFEAE2]/40 font-montserrat">What would you like to discuss?</label>
+                <label htmlFor="contact-topic" className="text-[10px] font-bold tracking-widest uppercase text-[#EFEAE2]/40 font-montserrat">What would you like to discuss?</label>
                 <select 
+                  id="contact-topic"
+                  name="topic"
                   defaultValue=""
                   className="w-full bg-white/5 border border-white/10 rounded-2xl px-6 py-4 text-[#EFEAE2] font-montserrat focus:outline-none focus:border-[#9C6B3E] transition-all appearance-none cursor-pointer"
                 >
@@ -103,18 +188,37 @@ export const Contact = () => {
               </div>
 
               <div className="space-y-3">
-                <label className="text-[10px] font-bold tracking-widest uppercase text-[#EFEAE2]/40 font-montserrat">Tell us about your brand or organisation.</label>
+                <label htmlFor="contact-message" className="text-[10px] font-bold tracking-widest uppercase text-[#EFEAE2]/40 font-montserrat">Tell us about your brand or organisation.</label>
                 <textarea 
+                  id="contact-message"
+                  name="message"
                   rows={5}
+                  required
                   className="w-full bg-white/5 border border-white/10 rounded-3xl px-6 py-5 text-[#EFEAE2] font-montserrat focus:outline-none focus:border-[#9C6B3E] transition-all resize-none placeholder:text-white/30"
                   placeholder="Tell us about your organisation, your goals, or the challenge you're facing."
                 ></textarea>
               </div>
 
-              <button className="w-full group bg-[#9C6B3E] hover:bg-[#2F4F3E] text-white py-6 rounded-2xl font-montserrat font-bold text-xs tracking-[0.3em] uppercase transition-all flex items-center justify-center gap-4">
-                Send Inquiry
+              <button
+                type="submit"
+                disabled={status === "loading"}
+                className="w-full group bg-[#9C6B3E] hover:bg-[#2F4F3E] text-white py-6 rounded-2xl font-montserrat font-bold text-xs tracking-[0.3em] uppercase transition-all flex items-center justify-center gap-4 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {status === "loading" ? "Sending..." : "Send Inquiry"}
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-2 transition-transform" />
               </button>
+
+              {message && (
+                <p
+                  role="status"
+                  aria-live="polite"
+                  className={`text-sm font-montserrat text-center ${
+                    status === "success" ? "text-[#EFEAE2]" : "text-red-300"
+                  }`}
+                >
+                  {message}
+                </p>
+              )}
 
               <div className="text-center pt-4">
                 <p className="text-[#EFEAE2] font-lora italic text-2xl lg:text-3xl opacity-80">

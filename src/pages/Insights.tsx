@@ -8,6 +8,7 @@ import { allArticlesQuery } from "../lib/queries";
 import { urlFor } from "../lib/sanity";
 import { Link } from "react-router-dom";
 import { useRef } from "react";
+import { Seo } from "../components/Seo";
 export const Insights = () => {
   const categories = [
     { name: "All", count: 24 },
@@ -53,6 +54,12 @@ const exploreRef = useRef<HTMLDivElement>(null);
 
   return (
     <div className="pb-20">
+      <Seo
+        title="Insights | The Oak Public Relations Agency"
+        description="Insights and perspectives on reputation, strategic communication, public relations and crisis communication from The Oak Public Relations Agency."
+        path="/insights"
+      />
+
       {/* Hero Section with Background Image */}
       <section className="relative h-[80vh] min-h-[600px] flex items-center justify-center overflow-hidden mb-24">
         <div className="absolute inset-0 z-0">

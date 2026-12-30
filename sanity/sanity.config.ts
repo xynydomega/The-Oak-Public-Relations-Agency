@@ -10,7 +10,27 @@ export default defineConfig({
   projectId: '4s4de1b6',
   dataset: 'production',
 
-  plugins: [structureTool(), visionTool()],
+  plugins: [
+    structureTool({
+      structure: S =>
+        S.list()
+          .title('Content')
+          .items([
+            S.listItem()
+              .title('Contact Inquiries')
+              .child(S.documentTypeList('contactInquiry').title('Contact Inquiries')),
+            S.listItem()
+              .title('Newsletter Subscribers')
+              .child(S.documentTypeList('newsletterSubscriber').title('Newsletter Subscribers')),
+            S.divider(),
+            ...S.documentTypeListItems().filter(
+              listItem =>
+                !['contactInquiry', 'newsletterSubscriber'].includes(listItem.getId() ?? '')
+            ),
+          ]),
+    }),
+    visionTool(),
+  ],
 
   schema: {
     types: schemaTypes,

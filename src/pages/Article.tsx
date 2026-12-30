@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import { client, urlFor } from "../lib/sanity";
 import { articleQuery } from "../lib/queries";
 import { ArrowLeft } from "lucide-react";
+import { Seo, SITE_URL } from "../components/Seo";
 
 export const Article = () => {
   const { slug } = useParams();
@@ -24,8 +25,44 @@ export const Article = () => {
     );
   }
 
+  const articlePath = `/insights/${article.slug?.current ?? slug}`;
+  const articleImage = article.featuredImage
+    ? urlFor(article.featuredImage).url()
+    : undefined;
+
   return (
     <article className="max-w-5xl mx-auto pt-40 px-6 pb-24">
+      <Seo
+        title={article.seoTitle || `${article.title} | The Oak Public Relations Agency`}
+        description={article.metaDescription || article.excerpt}
+        path={articlePath}
+        type="article"
+        image={articleImage}
+        jsonLd={{
+          "@context": "https://schema.org",
+          "@type": "Article",
+          headline: article.title,
+          description: article.metaDescription || article.excerpt,
+          image: articleImage,
+          datePublished: article.publishedAt,
+          author: {
+            "@type": "Person",
+            name: article.author,
+          },
+          publisher: {
+            "@type": "Organization",
+            name: "The Oak Public Relations Agency",
+            logo: {
+              "@type": "ImageObject",
+              url: `${SITE_URL}/og-image.png`,
+            },
+          },
+          mainEntityOfPage: {
+            "@type": "WebPage",
+            "@id": `${SITE_URL}${articlePath}`,
+          },
+        }}
+      />
 
   {/* Floating Content Card */}
 

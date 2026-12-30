@@ -7,6 +7,7 @@ import { Link, useNavigate } from "react-router-dom";
 
 
 import section6Img from "../assets/images/about image 6.jpg";
+import { Seo } from "../components/Seo";
 
 export const OurApproach = () => {
   const navigate = useNavigate();
@@ -111,6 +112,12 @@ export const OurApproach = () => {
 
   return (
     <div className="pt-24 lg:pt-32 pb-12 md:pb-20">
+      <Seo
+        title="Our Approach | The Oak Public Relations Agency"
+        description="Discover The Oak's approach to strategic communication: discover, analyse, strategise, execute, measure and evolve, with services spanning PR, reputation and crisis communication."
+        path="/approach"
+      />
+
       {/* Hero Section */}
       <section className="px-6 md:px-12 lg:px-20 mb-20 lg:mb-40">
         <div className="max-w-7xl mx-auto">
